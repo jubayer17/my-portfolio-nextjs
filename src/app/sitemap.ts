@@ -1,22 +1,15 @@
 import type { MetadataRoute } from "next";
-import { visibleProjects, PROJECT_DETAILS_ENABLED } from "@/data/resume";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://jubayer-ahmed.vercel.app";
-  const now = new Date();
+    const baseUrl = "https://jubayer-ahmed.vercel.app";
+    const now = new Date();
 
-  return [
-    { url: `${baseUrl}/`, lastModified: now },
-    { url: `${baseUrl}/work`, lastModified: now },
-    { url: `${baseUrl}/projects`, lastModified: now },
-    { url: `${baseUrl}/contact`, lastModified: now },
-    // Don't advertise case studies while they 404.
-    ...(PROJECT_DETAILS_ENABLED
-      ? visibleProjects.map((p) => ({
-          url: `${baseUrl}/projects/${p.slug}`,
-          lastModified: now,
-        }))
-      : []),
-  ];
+    // Projects live as anchored entries on /projects rather than as their own
+    // routes, so there is nothing per-project to list here.
+    return [
+        { url: `${baseUrl}/`, lastModified: now, priority: 1 },
+        { url: `${baseUrl}/work`, lastModified: now, priority: 0.8 },
+        { url: `${baseUrl}/projects`, lastModified: now, priority: 0.8 },
+        { url: `${baseUrl}/contact`, lastModified: now, priority: 0.6 },
+    ];
 }
-

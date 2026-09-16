@@ -1,32 +1,15 @@
+/**
+ * Route-change placeholder.
+ *
+ * Deliberately almost nothing: a rule and a word. Skeleton blocks pretending
+ * to be the page that is about to arrive read worse than an honest label,
+ * and they flash on fast connections where the real page lands first.
+ */
 export default function Loading() {
-  return (
-    <main id="content" className="shell py-12 md:py-16" aria-busy="true" aria-live="polite">
-      <span className="sr-only">Loading…</span>
-
-      <div className="space-y-6">
-        <div
-          className="h-9 w-56 animate-pulse"
-          style={{ background: "var(--surface-2)" }}
-        />
-        <div
-          className="h-4 w-full max-w-xl animate-pulse"
-          style={{ background: "var(--surface-2)" }}
-        />
-
-        <div className="grid gap-5 md:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-56 animate-pulse border"
-              style={{
-                borderColor: "var(--border)",
-                background: "var(--surface-2)",
-                animationDelay: `${i * 90}ms`,
-              }}
-            />
-          ))}
-        </div>
-      </div>
-    </main>
-  );
+    return (
+        <main id="content" className="shell py-20" aria-busy="true" aria-live="polite">
+            <p className="label border-b border-rule pb-3">Loading</p>
+            <span className="sr-only">Loading…</span>
+        </main>
+    );
 }

@@ -1,272 +1,177 @@
 @import "tailwindcss";
 
-/* ═══════════════════════════════════════════════════════════
-   TAILWIND v4 THEME
-   v4 does not read tailwind.config.ts unless it is pulled in with
-   @config. Everything the utilities need is declared here instead,
-   which is why `font-outfit`, `animate-ping-slow`, etc. now emit CSS.
-═══════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════
+   REGISTER — design system
+   ───────────────────────────────────────────────────────────────────────
+   The site is built as a printed register: ink on warm paper, ruled with
+   hairlines, annotated in monospace, with one signal colour reserved for
+   things the reader can act on.
 
-/* `dark:` must follow the .dark class the theme script sets, not the OS. */
+   Three rules this file exists to enforce:
+     1. Structure comes from rules and grid, never from boxes. There is no
+        card, no shadow, no glow, no gradient fill.
+     2. One accent. --signal marks interaction and nothing else.
+     3. Every static frame reads without motion. Animation is entrance and
+        feedback only, and is removed wholesale under reduced-motion.
+═══════════════════════════════════════════════════════════════════════ */
+
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  /* Fonts — mapped from the next/font source variables set in layout.tsx */
-  --font-outfit: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, sans-serif;
-  --font-inter: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, sans-serif;
-  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+/* ── Tailwind theme bridge ──
+   These map the runtime tokens below into utilities (bg-paper, text-ink-3,
+   border-rule …). The tokens are declared on :root and overridden on
+   html.dark — the same element — so a single substitution serves both
+   themes and no utility needs a dark: variant to change colour. */
+@theme inline {
+  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
 
-  /* Body copy defaults to the humanist face rather than system-ui */
-  --default-font-family: var(--font-inter);
+  --default-font-family: var(--font-sans);
   --default-mono-font-family: var(--font-mono);
 
-  /* Brand ramp */
-  --color-brand-50: #f5f3ff;
-  --color-brand-100: #ede9fe;
-  --color-brand-200: #ddd6fe;
-  --color-brand-300: #c4b5fd;
-  --color-brand-400: #a78bfa;
-  --color-brand-500: #7c3aed;
-  --color-brand-600: #6d28d9;
-  --color-brand-700: #5b21b6;
-  --color-brand-800: #4c1d95;
-  --color-brand-900: #3b0764;
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-rule: var(--rule);
+  --color-rule-2: var(--rule-2);
+  --color-signal: var(--signal);
+  --color-signal-text: var(--signal-text);
+  --color-inverse: var(--inverse);
+  --color-inverse-fg: var(--inverse-fg);
 
-  /* Motion — one place to retune the whole site's feel */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-
-  --animate-float: floatY 6s ease-in-out infinite;
-  --animate-ping-slow: pingSlow 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
-  --animate-shimmer: shimmerMove 2.4s linear infinite;
-  --animate-slide-up: slideUp 0.42s var(--ease-out-quint) both;
-  --animate-fade-in: fadeIn 0.3s ease-out both;
-  --animate-glow-pulse: glowPulse 3s ease-in-out infinite;
-
-  @keyframes floatY {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0);
-    }
-    50% {
-      transform: translate3d(0, -10px, 0);
-    }
-  }
-  @keyframes pingSlow {
-    0% {
-      transform: scale(1);
-      opacity: 0.55;
-    }
-    75%,
-    100% {
-      transform: scale(2.2);
-      opacity: 0;
-    }
-  }
-  @keyframes shimmerMove {
-    0% {
-      background-position: -200% center;
-    }
-    100% {
-      background-position: 200% center;
-    }
-  }
-  @keyframes slideUp {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 16px, 0);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
-  }
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes glowPulse {
-    0%,
-    100% {
-      opacity: 0.4;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.8;
-      transform: scale(1.05);
-    }
-  }
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 /* ═══════════════════════════════════════════════════════════
-   THEME — CSS CUSTOM PROPERTIES
-   All dynamic color values live here.
-   Components reference these via var(--...) or Tailwind [var(...)].
+   TOKENS
 ═══════════════════════════════════════════════════════════ */
 :root {
-  /* Cursor — readable on light backgrounds */
-  --cursor-color: #7c3aed;
+  /* Paper — warm, never blue-white. Bone stock, not screen white. */
+  --paper: #f1efe8;
+  --paper-2: #e9e6dd;
+  --paper-3: #e0ddd2;
 
-  /* Backgrounds */
-  --bg: #fafaff;
-  --bg-subtle: #f3f3fb;
-  --surface: #ffffff;
-  --surface-2: #f7f7fd;
-  --surface-3: #eeeefc;
+  /* Ink */
+  --ink: #17160f;
+  --ink-2: #413f36;
+  --ink-3: #6d6a5e;
+  --ink-4: #83806f;
 
-  /* Text */
-  --fg: #0a0a15;
-  --fg-2: #3f3f5f;
-  --fg-3: #6b6b8c;
-  --fg-4: #9494b4;
+  /* Rules — the entire structural vocabulary */
+  --rule: rgba(23, 22, 15, 0.16);
+  --rule-2: rgba(23, 22, 15, 0.32);
 
-  /* Borders */
-  --border: rgba(10, 10, 21, 0.1);
-  --border-2: rgba(10, 10, 21, 0.16);
+  /* Signal — vermilion. Interaction only.
+     --signal paints marks and rules; --signal-text is the darker cut that
+     clears 4.5:1 on paper for anything actually set as text. */
+  --signal: #c6462a;
+  --signal-text: #a93a1e;
 
-  /* Accent — violet */
-  --accent: #7c3aed;
-  --accent-2: #6d28d9;
-  --accent-soft: rgba(124, 58, 237, 0.07);
-  --accent-line: rgba(124, 58, 237, 0.22);
-  --accent-glow: rgba(124, 58, 237, 0.18);
-  --accent-text: #6d28d9;
+  /* Inverted band — one tonal shift per page, used for the proof section.
+     The signal pair flips with it: see .inverse. */
+  --inverse: #17160f;
+  --inverse-fg: #f1efe8;
+  --signal-inverse: #e8613a;
+  --signal-text-inverse: #f07a52;
 
-  /* Cyan secondary */
-  --cyan: #0891b2;
-  --cyan-soft: rgba(8, 145, 178, 0.08);
-
-  /* Status */
-  --success: #059669;
-  --success-soft: rgba(5, 150, 105, 0.08);
-  --warn: #b45309;
-  --warn-soft: rgba(180, 83, 9, 0.08);
-  --warn-line: rgba(180, 83, 9, 0.3);
-  --error: #dc2626;
-
-  /* On-accent surfaces (used by the CTA banner) */
-  --on-accent: #ffffff;
-  --invert-surface: #0a0a15;
-  --invert-fg: #ffffff;
-
-  /* Shadows */
-  --shadow-xs: 0 1px 2px rgba(10, 10, 21, 0.04);
-  --shadow-sm: 0 2px 8px rgba(10, 10, 21, 0.06);
-  --shadow-md: 0 8px 32px rgba(10, 10, 21, 0.08);
-  --shadow-lg: 0 24px 80px rgba(10, 10, 21, 0.1);
-  --shadow-card-hover: 0 18px 44px rgba(10, 10, 21, 0.12), 0 0 0 1px rgba(124, 58, 237, 0.14);
-
-  /* Layout rhythm */
+  /* Grid */
   --gutter: 1.25rem;
-  --shell: 72rem;
+  --shell: 84rem;
+
+  /* Width of "Jubayer Ahmed" in ems, at the masthead's tracking, measured in
+     the browser rather than guessed. The masthead divides the available
+     measure by this to fill the line exactly at any width. Re-measure if the
+     display face or its letter-spacing changes. */
+  --masthead-ratio: 6.24;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 0.6s;
+
+  /* Sticky offset — the header rail is 3.5rem tall */
+  --rail: 3.5rem;
 }
 
 @media (min-width: 640px) {
   :root {
-    --gutter: 1.75rem;
+    --gutter: 2rem;
   }
 }
 @media (min-width: 1024px) {
   :root {
-    --gutter: 2.5rem;
+    --gutter: 3rem;
   }
 }
 
 html.dark {
-  /* White stands out clearly on dark backgrounds */
-  --cursor-color: #ffffff;
+  --paper: #12110e;
+  --paper-2: #1a1815;
+  --paper-3: #221f1b;
 
-  --bg: #0c0e1d;
-  --bg-subtle: #0f1123;
-  --surface: #141728;
-  --surface-2: #1a1e35;
-  --surface-3: #20253e;
+  --ink: #edebe4;
+  --ink-2: #c2bfb4;
+  --ink-3: #928e83;
+  --ink-4: #6f6c62;
 
-  --fg: #f3f5ff;
-  --fg-2: #d7dcf6;
-  --fg-3: #a8b0d8;
-  --fg-4: #7d86b0;
+  --rule: rgba(237, 235, 228, 0.16);
+  --rule-2: rgba(237, 235, 228, 0.34);
 
-  --border: rgba(255, 255, 255, 0.12);
-  --border-2: rgba(255, 255, 255, 0.2);
+  /* Brightened: the paper-side vermilion sits at 2.6:1 on this ground. */
+  --signal: #e8613a;
+  --signal-text: #f07a52;
 
-  /* Was #8b5cf6, which is only 4.23:1 against the white text sitting on it in
-     .btn-primary and the accent-filled badges — under WCAG AA's 4.5:1. This is
-     the light theme's accent, which clears it at 5.7:1. The softer violets used
-     for glows and hairlines are separate tokens and keep their brightness. */
-  --accent: #7c3aed;
-  --accent-2: #6d28d9;
-  --accent-soft: rgba(139, 92, 246, 0.12);
-  --accent-line: rgba(139, 92, 246, 0.32);
-  --accent-glow: rgba(139, 92, 246, 0.22);
-  --accent-text: #b9a5fd;
-
-  --cyan: #22d3ee;
-  --cyan-soft: rgba(34, 211, 238, 0.1);
-
-  --success: #34d399;
-  --success-soft: rgba(52, 211, 153, 0.1);
-  --warn: #fbbf24;
-  --warn-soft: rgba(251, 191, 36, 0.1);
-  --warn-line: rgba(251, 191, 36, 0.35);
-  --error: #f87171;
-
-  --on-accent: #ffffff;
-  --invert-surface: #ffffff;
-  --invert-fg: #0a0a15;
-
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 24px 80px rgba(0, 0, 0, 0.65);
-  --shadow-card-hover: 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(139, 92, 246, 0.24);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   INTRO — hide chrome + content until the intro curtain lifts.
-   IntroScreen also does this imperatively; the CSS covers the
-   window before its JS chunk has executed.
-═══════════════════════════════════════════════════════════ */
-body:has(#intro-overlay) > header,
-body:has(#intro-overlay) #page-content {
-  visibility: hidden;
+  --inverse: #edebe4;
+  --inverse-fg: #12110e;
+  --signal-inverse: #c6462a;
+  --signal-text-inverse: #a93a1e;
 }
 
 /* ═══════════════════════════════════════════════════════════
    BASE
-
-   Everything below lives in @layer base / @layer components on
-   purpose. Unlayered rules beat *all* layered Tailwind utilities,
-   so an unlayered `.btn { display: inline-flex }` silently defeated
-   `hidden`, `px-0`, `w-8` and friends — which is why the mobile
-   Resume button refused to hide and the icon buttons collapsed
-   their glyphs to zero width.
 ═══════════════════════════════════════════════════════════ */
 @layer base {
   html {
-    /* No scroll-behavior: smooth — it fights GSAP ScrollTrigger scroll maths */
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--rail) + 1rem);
   }
   html.dark {
     color-scheme: dark;
   }
 
   body {
-    background-color: var(--bg);
-    color: var(--fg);
+    background-color: var(--paper);
+    color: var(--ink);
+    /* Clears the fixed rail. */
+    padding-top: var(--rail);
+    font-family: var(--font-sans), sans-serif;
+    font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
-    transition: background-color 0.18s ease, color 0.18s ease;
   }
 
-  /* Nothing may push the page sideways on small screens */
+  /* Paper grain. Fixed, unanimated, 2.5% — it stops large flat fields from
+     reading as flat screen colour. Removed entirely on coarse pointers,
+     where it costs a full-screen composite layer for an effect nobody sees. */
+  @media (pointer: fine) {
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+  }
+
   img,
   svg,
   video,
@@ -274,481 +179,916 @@ body:has(#intro-overlay) #page-content {
     max-width: 100%;
   }
 
-  /* The custom cursor only replaces the native one once its JS has
-     mounted and confirmed a fine pointer. Previously this was applied
-     unconditionally, so a failed chunk left the page with no cursor. */
-  @media (pointer: fine) {
-    html.custom-cursor,
-    html.custom-cursor *,
-    html.custom-cursor *::before,
-    html.custom-cursor *::after {
-      cursor: none !important;
+  ::selection {
+    background: var(--signal);
+    color: #fff;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--paper);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--rule-2);
+    border: 3px solid var(--paper);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-3);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   COMPONENTS
+   In @layer components so any Tailwind utility still overrides
+   a single property on the same element.
+═══════════════════════════════════════════════════════════ */
+@layer components {
+  /* ── Shell ─────────────────────────────────────────────── */
+  .shell {
+    width: 100%;
+    max-width: var(--shell);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* Full-bleed band that keeps its inner content on the shell grid. */
+  .bleed {
+    width: 100%;
+    padding-inline: var(--gutter);
+  }
+
+  /* ── Rules ──────────────────────────────────────────────
+     A hairline is the only divider in the system. Drawn with a
+     border rather than a 1px box so it never rounds to 0 on
+     fractional-DPR displays. */
+  .rule {
+    border-top: 1px solid var(--rule);
+  }
+  .rule-b {
+    border-bottom: 1px solid var(--rule);
+  }
+  .rule-l {
+    border-left: 1px solid var(--rule);
+  }
+
+  /* ── Small text ──
+     Two styles, deliberately separated. Running everything small through one
+     tracked-out uppercase mono is what makes a page read as generated: at
+     eleven pixels and 0.14em, forty unrelated things all look like the same
+     system chrome.
+
+     .label is now for data only — dates, counts, register numbers, spec keys.
+     Set larger and tracked less than before, so it reads as typography
+     instead of as a caps-lock effect.
+
+     .meta is for anything descriptive: captions, notes, secondary lines. It
+     is sentence-case sans at a size meant to be read rather than scanned. */
+  .label {
+    font-family: var(--font-mono), monospace;
+    font-size: 0.75rem;
+    font-weight: 450;
+    line-height: 1.1;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .label-ink {
+    color: var(--ink);
+  }
+  .label-signal {
+    color: var(--signal-text);
+  }
+
+  .meta {
+    font-family: var(--font-sans), sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: 0;
+    color: var(--ink-3);
+  }
+
+  /* Navigation and the signature: sentence-case sans, because they are words
+     the reader acts on, not data about the page. */
+  .nav-item {
+    font-family: var(--font-sans), sans-serif;
+    font-size: 0.875rem;
+    font-weight: 450;
+    letter-spacing: -0.005em;
+    color: var(--ink-3);
+  }
+
+  /* ── Display type ──
+     Instrument Serif, set large and optically tightened. Line-height is
+     deliberately below 1 at size; the serif carries the weight. */
+  .display {
+    font-family: var(--font-display), serif;
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    /* Newsreader carries an optical-size axis. Left to itself it picks a size
+       from the font-size, which is right for body but leaves display settings
+       slightly too sturdy; pinning it high takes the contrast up and the
+       stems down, which is what large type wants. */
+    font-variation-settings: "opsz" 48;
+  }
+
+  /* The masthead — the name set to fill the measure exactly.
+     "Jubayer Ahmed" in Instrument Serif at this tracking measures 4.77em;
+     dividing the available width by 4.9 fills the line with a little under
+     3% of slack. Because the measure is derived from the shell and its own
+     gutter, the fit holds at every breakpoint — including the two where the
+     gutter steps — without a clamp() guess or a JS text fitter. */
+  .masthead {
+    font-family: var(--font-display), serif;
+    font-weight: 400;
+    font-size: calc((min(100vw, var(--shell)) - 2 * var(--gutter)) / var(--masthead-ratio));
+    line-height: 0.86;
+    letter-spacing: -0.035em;
+    font-variation-settings: "opsz" 72;
+  }
+
+  /* Interior page titles. Smaller than the masthead — one word set to fill
+     the measure would otherwise run to 400px of type on a laptop. */
+  .page-title {
+    font-family: var(--font-display), serif;
+    font-weight: 400;
+    font-size: clamp(3rem, 8.5vw, 6.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    font-variation-settings: "opsz" 72;
+  }
+
+  /* Statement type — the sentence that carries the meaning, set in the sans
+     so it reads as speech rather than as a headline. Plex Sans is wider than
+     the grotesk this replaced, so the size steps down and the tracking eases
+     off; over-tightening Plex closes its apertures and it stops looking like
+     itself. */
+  .statement {
+    font-family: var(--font-sans), sans-serif;
+    font-weight: 450;
+    font-size: clamp(1.4rem, 3.2vw, 2.5rem);
+    line-height: 1.16;
+    letter-spacing: -0.017em;
+    text-wrap: balance;
+  }
+
+  .heading {
+    font-family: var(--font-sans), sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.15;
+  }
+
+  /* Measure caps for body copy — 66ch is the readable ceiling. */
+  .prose-measure {
+    max-width: 62ch;
+    line-height: 1.62;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  /* ── Numerals ──
+     Metadata and data columns must align vertically; proportional figures
+     make a column of dates ragged. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Link ──
+     The rule under a link grows from the leading edge on hover. Drawn on a
+     pseudo-element so it animates transform, not width. */
+  .link {
+    position: relative;
+    color: inherit;
+    text-decoration: none;
+  }
+  .link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.15em;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(var(--link-scale, 0));
+    transform-origin: left;
+    transition: transform 0.4s var(--ease);
+  }
+  .link:hover::after,
+  .link:focus-visible::after {
+    --link-scale: 1;
+  }
+  /* Underlined by default, retracting from the trailing edge on hover. */
+  .link-static::after {
+    --link-scale: 1;
+    background: var(--rule-2);
+  }
+  .link-static:hover::after,
+  .link-static:focus-visible::after {
+    background: var(--signal);
+  }
+
+  /* ── Buttons ──
+     Two only: a solid ink slab, and a ruled outline. No radius, no shadow,
+     no gradient. The fill slides in from the bottom on hover. */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    overflow: hidden;
+    padding: 0.8125rem 1.375rem;
+    border: 1px solid var(--ink);
+    font-family: var(--font-mono), monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    isolation: isolate;
+    transition: color 0.4s var(--ease), border-color 0.4s var(--ease);
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: translateY(101%);
+    transition: transform 0.45s var(--ease);
+  }
+  .btn-solid {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn-solid::before {
+    background: var(--signal-text);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--rule-2);
+  }
+  .btn-outline::before {
+    background: var(--ink);
+  }
+  @media (hover: hover) {
+    .btn:hover::before {
+      transform: translateY(0);
+    }
+    .btn-solid:hover {
+      border-color: var(--signal);
+    }
+    .btn-outline:hover {
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .btn:disabled::before {
+    transform: translateY(101%);
+  }
+
+  /* ── Index row ──
+     The primary content pattern: a ruled row that indents toward the reader
+     on hover and lights its marker. Used by work, projects, and skills, so
+     the three sections share a rhythm without sharing a layout. */
+  .row {
+    position: relative;
+    transition: background-color 0.45s var(--ease);
+  }
+  .row-move {
+    transition: transform 0.5s var(--ease);
+  }
+  @media (hover: hover) {
+    .row:hover .row-move {
+      transform: translateX(0.75rem);
+    }
+    .row:hover .row-marker {
+      color: var(--signal-text);
+    }
+  }
+  .row-marker {
+    transition: color 0.35s var(--ease);
+  }
+
+  /* ── Field ── */
+  .field {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--rule-2);
+    padding: 0.75rem 0;
+    font-size: 1rem;
+    font-family: inherit;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.3s var(--ease);
+  }
+  .field::placeholder {
+    color: var(--ink-4);
+  }
+  .field:focus {
+    border-bottom-color: var(--signal);
+  }
+  .field:focus-visible {
+    outline: none;
+  }
+  .field:disabled {
+    opacity: 0.5;
+  }
+
+  /* ── Figure ──
+     Screenshots are tall page captures. They are framed and top-anchored so
+     every one crops to the same aspect regardless of its own height. */
+  .figure {
+    position: relative;
+    overflow: hidden;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+  }
+  .figure img {
+    transition: transform 0.9s var(--ease), filter 0.6s var(--ease);
+  }
+  @media (hover: hover) {
+    .figure-zoom:hover img {
+      transform: scale(1.03);
+    }
+  }
+
+  /* ── Portrait ──
+     Held in greyscale so the one photograph on the site sits inside the
+     ink-on-paper palette instead of fighting it — the background of that
+     frame is the most saturated thing anywhere on the page. Colour returns
+     on hover, which is also the only reward-style interaction here. */
+  .portrait img {
+    filter: grayscale(1) contrast(1.06);
+  }
+  @media (hover: hover) {
+    .portrait:hover img {
+      filter: grayscale(0) contrast(1);
+    }
+  }
+
+  /* ── Panning figure ──
+     The captures are full-page screenshots — 1920×5192 in one case. Framed
+     to a fixed window they would only ever show a header. Hovering scrolls
+     the shot through its frame instead, so the whole page is actually
+     viewable without giving a single image a metre of column height.
+
+     --pan is the overflow beyond the frame, computed per image from its own
+     dimensions by the component that renders it. */
+  .figure-pan img {
+    transition: transform 5s linear;
+  }
+  @media (hover: hover) {
+    .figure-pan:hover img,
+    .figure-pan:focus-within img {
+      transform: translateY(calc(-1 * var(--pan, 0%)));
+    }
+  }
+
+  /* ── Inverted band ──
+     One tonal flip per page. Because the theme bridge is `@theme inline`,
+     every utility compiles to var(--ink) / var(--paper) / var(--rule)
+     directly — so redefining those tokens on this one subtree inverts
+     everything inside it without a single dark:-style variant.
+
+     The signal has to cross over too: the paper-side vermilion sits at
+     2.6:1 on a bone band, and the dark-side one is washed out on ink. */
+  .inverse {
+    --paper: var(--inverse);
+    --paper-2: color-mix(in srgb, var(--inverse) 88%, var(--inverse-fg));
+    --paper-3: color-mix(in srgb, var(--inverse) 80%, var(--inverse-fg));
+    --ink: var(--inverse-fg);
+    --ink-2: color-mix(in srgb, var(--inverse-fg) 76%, transparent);
+    --ink-3: color-mix(in srgb, var(--inverse-fg) 56%, transparent);
+    --ink-4: color-mix(in srgb, var(--inverse-fg) 40%, transparent);
+    --rule: color-mix(in srgb, var(--inverse-fg) 18%, transparent);
+    --rule-2: color-mix(in srgb, var(--inverse-fg) 34%, transparent);
+    --signal: var(--signal-inverse);
+    --signal-text: var(--signal-text-inverse);
+
+    background: var(--inverse);
+    color: var(--inverse-fg);
+  }
+
+  /* ── Capability list ──
+     Hovering one group recedes the others. The whole interaction is a
+     single opacity transition, and it exists to make a long list of
+     technologies readable one domain at a time. */
+  .cap {
+    transition: opacity 0.4s var(--ease);
+  }
+  @media (hover: hover) {
+    .caps:hover .cap {
+      opacity: 0.32;
+    }
+    .caps .cap:hover {
+      opacity: 1;
+    }
+  }
+
+  .break-anywhere {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOTION
+   Two primitives, both CSS. Reveal fades a block up when it enters
+   the viewport; mask wipes a line of type out from behind its own
+   box. Nothing else on the site animates on scroll.
+
+   Both are opt-in via a data attribute that the Reveal component
+   flips to "in" — so the un-hydrated, un-scripted page renders
+   fully visible and the animation is pure enhancement.
+═══════════════════════════════════════════════════════════ */
+/* ── Baseline: observer-driven reveal ──
+   Scoped to html.js — the inline head script adds that class. With scripting
+   off there is nothing to flip the attribute, so the hidden state must never
+   apply in the first place.
+
+   This path is the fallback now. It toggles both ways: the observer sets
+   "out" again when a block leaves, so scrolling back up replays it. */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+  transition-delay: var(--delay, 0s);
+}
+html.js [data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Scroll-progress timelines ──
+   Where the browser has them, motion is driven by where the element actually
+   sits in the viewport rather than by a one-shot callback. Three things
+   follow, and all three are the point:
+
+     · it runs in reverse on the way back up, so scrolling up and down
+       repeats the motion instead of firing once and being spent;
+     · progress tracks the scroll, so the page responds to how fast the
+       reader moves rather than playing at a fixed speed;
+     · it is driven off the main thread by the compositor, so none of it
+       competes with React or with scrolling itself.
+
+   The entry animation fills both ways; the exit only forwards. Later
+   animations win over earlier ones for the same property, so an exit that
+   filled backwards would clobber the entry animation for its whole range. */
+@supports (animation-timeline: view()) {
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: reveal-enter linear both, reveal-exit linear forwards;
+    animation-timeline: view(), view();
+    animation-range: entry 5% entry 55%, exit 45% exit 100%;
+  }
+}
+
+@keyframes reveal-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Deliberately gentle, and starting late in the exit range: by then the
+   block is most of the way off the top edge. Fading something the reader
+   may still be reading is the failure mode here. */
+@keyframes reveal-exit {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0.32;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCROLL-LINKED EFFECTS
+   Each one is tied to a specific thing on the page and would be
+   removed with it. None of them is applied globally.
+═══════════════════════════════════════════════════════════ */
+@supports (animation-timeline: view()) {
+  /* ── Masthead ──
+     The name recedes as the page moves off it, rather than simply
+     scrolling away. It is the largest object on the site, so letting it
+     leave under its own weight is what sets the pace for everything after. */
+  html.js .masthead {
+    animation: masthead-recede linear forwards;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+  @keyframes masthead-recede {
+    to {
+      opacity: 0.1;
+      transform: translate3d(0, -18%, 0);
+    }
+  }
+
+  /* ── Parallax ──
+     The frame is fixed and the image drifts inside it, so a photograph
+     reads as something seen through an opening rather than a block that
+     scrolls with everything else. `cover` spans the whole time the element
+     is on screen, which is what makes the drift continuous. */
+  html.js .parallax img {
+    animation: parallax-drift linear both;
+    animation-timeline: view();
+    animation-range: cover;
+    transform-origin: top center;
+  }
+  @keyframes parallax-drift {
+    from {
+      transform: translate3d(0, -5%, 0) scale(1.3);
+    }
+    to {
+      transform: translate3d(0, 5%, 0) scale(1.3);
+    }
+  }
+
+  /* ── Rising numerals ──
+     The three contest numbers scale up into place. They are the page's
+     single boast, so they get the one piece of motion that draws attention
+     to itself. */
+  html.js .rise {
+    animation: numeral-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 10% entry 75%;
+    transform-origin: left bottom;
+  }
+  @keyframes numeral-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 0.12em, 0) scale(0.86);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ── Word-by-word reveal ──
+     Used on the few sentences set large enough to be read as a statement.
+     The words share one timeline declared on the paragraph, so the stagger
+     comes from --i rather than from each word's own position — otherwise
+     words on the same line would all arrive together and words on the next
+     line would lag by a whole line-height. */
+  .split {
+    view-timeline-name: --split;
+    view-timeline-axis: block;
+  }
+  html.js .split .word > span {
+    animation: word-rise linear both;
+    animation-timeline: --split;
+    animation-range: entry calc(8% + var(--i) * 1.6%) entry calc(52% + var(--i) * 1.6%);
+  }
+  @keyframes word-rise {
+    from {
+      transform: translate3d(0, 105%, 0);
+    }
+    to {
+      transform: none;
     }
   }
 }
 
 /* ═══════════════════════════════════════════════════════════
-   SCROLLBAR
+   PER-SECTION MOTION
+   Every one of these is bound to a specific section and would be
+   deleted along with it. Using a single reveal for the whole page
+   is what makes a long scroll feel machine-made: the reader learns
+   the effect in the first section and then watches it repeat five
+   more times. These give each section its own behaviour, chosen
+   from what that section actually is.
+
+   Every base state below is the *finished* state. The keyframes
+   animate away from it and back. That way a browser without view
+   timelines, or a reader who has asked for less motion, simply
+   gets the finished state with nothing to undo.
 ═══════════════════════════════════════════════════════════ */
-@layer base {
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: var(--accent-line);
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--accent);
-  }
 
-  /* ── Selection ── */
-  ::selection {
-    background: rgba(124, 58, 237, 0.2);
-    color: inherit;
-  }
-  .dark ::selection {
-    background: rgba(139, 92, 246, 0.28);
-    color: inherit;
-  }
-
-  /* ── Focus ── */
-  *:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   KEYFRAMES (component-level)
-═══════════════════════════════════════════════════════════ */
-@keyframes blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-@keyframes shimmer-sweep {
-  from {
-    transform: translate3d(-120%, 0, 0) skewX(-12deg);
-  }
-  to {
-    transform: translate3d(320%, 0, 0) skewX(-12deg);
-  }
-}
-@keyframes orb-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  33% {
-    transform: translate3d(36px, -28px, 0) scale(1.05);
-  }
-  66% {
-    transform: translate3d(-18px, 18px, 0) scale(0.97);
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   COMPONENT CLASSES
-   In @layer components so Tailwind utilities (a later layer) can
-   still override any single property on these elements.
-═══════════════════════════════════════════════════════════ */
-@layer components {
-
-/* ── Sharp-corner policy ──
-   The design language is square. This used to be enforced with
-   [class*="rounded"] { border-radius: 0 !important }, which also
-   flattened the things that must stay circular — the cursor dot,
-   the ping halos, status dots. Opt in per element instead. */
-.rounded-none-force,
-.card,
-.btn,
-.chip,
-.tag,
-.field {
-  border-radius: 0;
-}
-
-/* ── Long URLs / handles must wrap rather than widen the layout ── */
-.break-anywhere {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-/* ── Page shell — one source of truth for width + gutters ── */
-.shell {
-  width: 100%;
-  max-width: var(--shell);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-/* ── Accent text ── */
-.text-gradient {
-  color: var(--fg);
-}
-.text-gradient-accent {
-  color: var(--accent-text);
-}
-
-/* ── Blinking cursor ── */
-.cursor-blink {
-  animation: blink 1s step-end infinite;
-}
-
-/* ── Section label chip ── */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent-text);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-}
-
-/* ── Card ── */
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
+/* ── Drawn rule ──  Experience, and the contest record.
+   The hairline above each row draws out from the leading edge as the row
+   arrives, so the ledger appears to rule itself line by line. */
+.draw-rule {
   position: relative;
-  overflow: hidden;
-  transition: transform 0.22s var(--ease-out-quint), box-shadow 0.22s var(--ease-out-quint),
-    border-color 0.22s ease;
 }
-@media (hover: hover) {
-  .card:hover {
-    transform: translate3d(0, -4px, 0);
-    border-color: var(--accent-line);
-    box-shadow: var(--shadow-card-hover);
-  }
-}
-
-/* ── Card shimmer on hover ── */
-.card-shimmer::after {
+.draw-rule::before {
   content: "";
   position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: 35%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
-  transform: translate3d(-120%, 0, 0) skewX(-12deg);
-  pointer-events: none;
-}
-@media (hover: hover) {
-  .card-shimmer:hover::after {
-    animation: shimmer-sweep 0.6s var(--ease-out-quint) forwards;
-  }
-}
-
-/* ── Accent top bar ──
-   `inset-x` is a Tailwind class name, not a CSS property; as a
-   declaration it was dropped, leaving the bar zero-width. */
-.accent-bar::before {
-  content: "";
-  position: absolute;
+  top: -1px;
   left: 0;
   right: 0;
-  top: 0;
-  height: 2px;
-  background: var(--accent);
-  opacity: 0.8;
-  z-index: 1;
-}
-
-/* ── Buttons ── */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-  border: 1px solid transparent;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease,
-    box-shadow 0.18s ease, transform 0.18s var(--ease-out-quint);
-}
-.btn:disabled {
-  cursor: not-allowed;
-}
-.btn-primary {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
-  box-shadow: 0 4px 14px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-@media (hover: hover) {
-  .btn-primary:hover {
-    background: var(--accent-2);
-    border-color: var(--accent-2);
-    box-shadow: 0 8px 22px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    transform: translate3d(0, -1px, 0);
-  }
-}
-.btn-ghost {
-  background: var(--surface);
-  color: var(--fg);
-  border-color: var(--border);
-}
-@media (hover: hover) {
-  .btn-ghost:hover {
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
-    color: var(--accent-text);
-    transform: translate3d(0, -1px, 0);
-  }
-}
-/* High-contrast button for use on the inverted CTA banner */
-.btn-invert {
-  background: var(--invert-surface);
-  color: var(--invert-fg);
-  border-color: var(--invert-surface);
-}
-@media (hover: hover) {
-  .btn-invert:hover {
-    transform: translate3d(0, -1px, 0);
-    box-shadow: var(--shadow-md);
-  }
-}
-
-/* ── Tag / badge ── */
-.tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.5rem;
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: var(--fg-2);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-}
-@media (hover: hover) {
-  .tag:hover {
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
-    color: var(--accent-text);
-  }
-}
-
-/* ── Animated link underline ── */
-.link-underline {
-  position: relative;
-  text-decoration: none;
-}
-.link-underline::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
   height: 1px;
-  background: var(--accent);
-  transition: width 0.28s var(--ease-out-quint);
-}
-.link-underline:hover::after,
-.link-underline:focus-visible::after {
-  width: 100%;
+  background: var(--rule);
+  transform: scaleX(1);
+  transform-origin: left center;
 }
 
-/* ── Timeline vertical bar ── */
-.timeline-track {
-  background: linear-gradient(to bottom, var(--accent), var(--accent-line) 70%, transparent);
-  opacity: 0.65;
+/* ── Drawn divider ──  The three problem-solving figures.
+   The same idea, turning ninety degrees with the layout: stacked on a phone
+   it rules across the top of each figure, and once the three sit side by
+   side it becomes the vertical rule between them, descending instead of
+   extending. One class rather than a responsive variant, because a custom
+   class cannot take a `sm:` prefix. */
+.draw-divider {
+  position: relative;
 }
-
-/* ── Noise grain overlay ── */
-.noise::before {
+.draw-divider::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: 0.03;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* ── Dot grid background ── */
-.dot-grid {
-  background-image: radial-gradient(var(--border-2) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-
-/* ── Section number ── */
-.section-num {
-  font-family: var(--font-outfit);
-  font-size: clamp(3.5rem, 10vw, 8rem);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--fg);
-  opacity: 0.04;
-  pointer-events: none;
-  user-select: none;
-  position: absolute;
-  top: -0.12em;
+  top: -1px;
+  left: 0;
   right: 0;
-  max-width: 40%;
-  overflow: hidden;
-}
-
-/* ── Glow orb ── */
-.orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(70px);
-  pointer-events: none;
-  animation: orb-drift 14s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* ── Input field ── */
-.field {
-  width: 100%;
-  /* A textarea's default `cols` gives it an intrinsic min-content width that
-     grid/flex parents (min-width: auto) refuse to shrink past — that pushed
-     the contact card 40px wider than the phone viewport. */
-  min-width: 0;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  padding: 0.625rem 0.875rem;
-  font-size: 1rem; /* ≥16px stops iOS Safari zooming on focus */
-  color: var(--fg);
-  outline: none;
-  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  height: 1px;
+  background: var(--rule);
+  transform: scaleX(1);
+  transform-origin: left center;
 }
 @media (min-width: 640px) {
-  .field {
-    font-size: 0.9rem;
+  .draw-divider::before {
+    top: 0;
+    bottom: 0;
+    right: auto;
+    width: 1px;
+    height: auto;
+    transform: scaleY(1);
+    transform-origin: top center;
+  }
+  .draw-divider:first-child::before {
+    display: none;
   }
 }
-.field::placeholder {
-  color: var(--fg-4);
-}
-.field:focus {
-  border-color: var(--accent);
-  background: var(--surface);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-.field:disabled {
-  opacity: 0.6;
-}
 
-/* ── Marquee-free horizontal scroller for overflow content ── */
-.scroll-x {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-}
-
-/* ── Cursor spotlight ──
-   useSpotlight writes --mx/--my; the glow is drawn entirely in CSS so a
-   moving pointer never triggers a React render. */
-.spotlight::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  background: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 50%),
-    var(--accent-soft),
-    transparent 70%
-  );
-}
-@media (hover: hover) and (pointer: fine) {
-  .spotlight:hover::before {
-    opacity: 1;
-  }
-}
-/* Keep real content above the glow layer. */
-.spotlight > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* ── Portrait frame ── */
-.portrait {
-  position: relative;
+/* ── Scroll mask ──  Selected work titles, and the contact address.
+   A serif set at 56px is a large enough object to be worth revealing as a
+   shape. The wrapper clips and the type rises through it, tied to scroll,
+   so it goes back down on the way up. */
+.mask-scroll {
+  display: block;
   overflow: hidden;
-  isolation: isolate;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
 }
-.portrait img {
-  transition: transform 0.7s var(--ease-out-quint), filter 0.5s ease;
-}
-@media (hover: hover) {
-  .portrait:hover img {
-    transform: scale(1.04);
-  }
-}
-/* Tones the busy background down so the subject reads first. */
-.portrait::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent) 10%, transparent) 0%,
-    transparent 35%,
-    color-mix(in srgb, var(--bg) 78%, transparent) 100%
-  );
+.mask-scroll > span {
+  display: block;
+  transform: none;
 }
 
-} /* end @layer components */
+/* ── Staggered items ──  The capability lists.
+   The technologies arrive left to right as their group enters, which reads
+   like a specification filling in rather than a block fading on. The
+   timeline is declared on the row so every item in it shares one progress
+   and --i alone decides the order. */
+.stagger {
+  view-timeline-name: --stagger-row;
+  view-timeline-axis: block;
+}
+.stagger-item {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Wipe ──  The portrait.
+   The frame opens from the bottom edge rather than the photograph fading
+   in, so it reads as a shutter rather than a transition. */
+.wipe {
+  clip-path: inset(0 0 0 0);
+}
+
+@supports (animation-timeline: view()) {
+  html.js .draw-rule::before {
+    animation: rule-draw linear both;
+    animation-timeline: view();
+    animation-range: entry 12% entry 58%;
+  }
+  @keyframes rule-draw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  html.js .draw-divider::before {
+    animation: rule-draw linear both;
+    animation-timeline: view();
+    animation-range: entry 10% entry 62%;
+  }
+  @media (min-width: 640px) {
+    html.js .draw-divider::before {
+      animation-name: col-draw;
+    }
+  }
+  @keyframes col-draw {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  html.js .mask-scroll > span {
+    animation: mask-scroll-up linear both;
+    animation-timeline: view();
+    animation-range: entry 8% entry 60%;
+  }
+  @keyframes mask-scroll-up {
+    from {
+      transform: translate3d(0, 104%, 0);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  html.js .stagger .stagger-item {
+    animation: item-settle linear both;
+    animation-timeline: --stagger-row;
+    animation-range: entry calc(10% + var(--i, 0) * 2.2%) entry
+      calc(58% + var(--i, 0) * 2.2%);
+  }
+  @keyframes item-settle {
+    from {
+      opacity: 0;
+      transform: translate3d(-10px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  html.js .wipe {
+    animation: frame-open linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+  @keyframes frame-open {
+    from {
+      clip-path: inset(0 0 88% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+}
+
+/* The word wrappers clip; without the padding pair the descenders of a
+   resting line are shorn off, same as the line mask below. */
+.split .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.split .word > span {
+  display: inline-block;
+}
+
+/* Base state for the parallax crop, for browsers without view timelines and
+   for the moment before the animation resolves. The drift overrides this. */
+.parallax img {
+  transform: scale(1.3);
+  transform-origin: top center;
+}
+
+/* Line mask — the wrapper clips, the inner line translates up into view.
+   The padding/negative-margin pair gives descenders somewhere to live: at
+   these line-heights a bare overflow:hidden shears the tail off a "J" or "y"
+   while the type sits at rest. */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+html.js .mask > span {
+  display: block;
+  transform: translate3d(0, 105%, 0);
+  transition: transform 0.9s var(--ease);
+  transition-delay: var(--delay, 0s);
+}
+html.js [data-reveal="in"] .mask > span,
+html.js .mask[data-reveal="in"] > span {
+  transform: none;
+}
+
+/* Load-time reveal for above-the-fold type, which must not wait on an
+   IntersectionObserver callback to become visible. */
+@keyframes mask-up {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Same html.js guard as the scroll reveal, and for the same reason: these
+   start from a hidden state, so the hidden state must never exist unless
+   something is guaranteed to be running that can undo it. */
+html.js .enter-mask > span {
+  transform: translate3d(0, 105%, 0);
+  animation: mask-up 1s var(--ease) forwards;
+  animation-delay: var(--delay, 0s);
+}
+html.js .enter-fade {
+  opacity: 0;
+  animation: fade-up 0.8s var(--ease) forwards;
+  animation-delay: var(--delay, 0s);
+}
 
 /* ═══════════════════════════════════════════════════════════
    REDUCED MOTION
-   Honour the OS setting globally — the JS layers check it too,
-   but this catches every CSS animation in one place.
+   Not a slowdown — a removal. Everything lands in its final state
+   immediately, including the two entrance primitives, which must
+   not leave content translated off its own line.
 ═══════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    animation-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
-  .card:hover,
-  .btn:hover {
+  [data-reveal] {
+    opacity: 1;
     transform: none;
   }
-}
+  .mask > span,
+  .enter-mask > span,
+  .split .word > span {
+    transform: none;
+  }
+  .enter-fade {
+    opacity: 1;
+  }
+  .row:hover .row-move {
+    transform: none;
+  }
 
-/* ── Tech badge text colour ──
-   The brand colour arrives as --badge from TechBadge. On light surfaces it's
-   used as-is; on dark ones it's blended toward white, because brand palettes
-   are picked against white pages and several (TypeScript blue, NestJS red,
-   Kubernetes blue, Redis red) sit at 3.2–3.6:1 against their own 12% tint
-   here — under the 4.5:1 WCAG AA needs for text this size.
-   65% keeps the colour recognisable and clears AA with margin. */
-.tech-badge {
-  color: var(--badge, var(--fg-2));
-}
-.dark .tech-badge {
-  color: color-mix(in srgb, var(--badge, var(--fg-2)) 65%, #ffffff);
-}
-/* Brand colours that fail in one theme regardless — near-white, near-black,
-   pale yellow — keep the plain foreground and show brand only in the glyph. */
-.tech-badge-neutral,
-.dark .tech-badge-neutral {
-  color: var(--fg-2);
+  /* Scroll-linked animations take their progress from scroll position, not
+     from time, so the blanket duration override above does nothing to them.
+     They have to be removed outright.
+
+     Cancelling every animation is safe here because each scroll effect is
+     written with its finished state as the base state — the keyframes
+     animate away from it and back. Removing the animation therefore lands
+     on the finished state rather than on a hidden one. The two exceptions
+     below start hidden and are restored explicitly. */
+  html.js *,
+  html.js *::before,
+  html.js *::after {
+    animation-name: none !important;
+    animation-timeline: auto !important;
+  }
+  html.js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* The parallax scale is a crop, not motion — the portrait is framed by
+     it. Keep the zoom and drop only the drift. */
+  html.js .parallax img {
+    transform: scale(1.3) !important;
+  }
 }

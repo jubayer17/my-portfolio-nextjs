@@ -19,11 +19,9 @@ const nextConfig: NextConfig = {
     removeConsole: process.env.NODE_ENV === "production",
   },
 
-  // Tree-shake large packages so only used exports are bundled.
-  // Without this, lucide-react ships every icon (~1 000 SVGs).
-  experimental: {
-    optimizePackageImports: ["lucide-react", "framer-motion", "react-icons"],
-  },
+  // No optimizePackageImports list: the icon and animation packages it used to
+  // cover are gone. The site's motion is CSS and its only glyphs are type, so
+  // the runtime dependencies are Next, React, and nodemailer for the form.
 
   // Serve modern image formats; long-lived cache for static assets
   images: {
