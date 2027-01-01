@@ -1,9 +1,8 @@
 /**
- * Single source of truth for every page on the site.
- * Mirrors Resume_of_Jubayer_Ahmed.pdf — keep the two in step.
+ * Everything the site says, in one place.
  *
- * Nothing here may state a fact the CV does not support. Numbers,
- * dates, stacks, and placements are transcribed, not estimated.
+ * Nothing here may state a fact that the CV, the product's public site or the
+ * commit history does not support.
  */
 
 export type DateRange = {
@@ -16,118 +15,111 @@ export type LinkItem = {
     href: string;
 };
 
+export type Point = {
+    title: string;
+    text: string;
+};
+
 export type ExperienceItem = {
     company: string;
     companyUrl?: string;
-    logo?: string;
     role: string;
     location: string;
     mode: string;
     range: DateRange;
-    /** One line. Used wherever the role is listed rather than expanded. */
+    /** One or two sentences. Used wherever the role is listed rather than expanded. */
     summary: string;
-    highlights: string[];
-    stack: string[];
+    highlights: Point[];
 };
-
-export type ProjectCategory =
-    | "Enterprise"
-    | "Platform"
-    | "Product"
-    | "Education"
-    | "Marketing";
 
 export type ProjectImage = {
     src: string;
     alt: string;
-    width: number;
-    height: number;
+    /** What it shows, in a few words, written under the picture. */
+    caption?: string;
 };
 
-export type ProjectItem = {
+export type Project = {
     slug: string;
     title: string;
-    /** Short descriptor — sits beside the title in the index. */
+    /** Whose product it is. */
+    kind: "GeekSSort" | "Client" | "Personal";
+    /** What it is, in one line anyone can follow. */
     tagline: string;
-    /** One paragraph of context. */
+    /** What it does and what I did, in full sentences. */
     description: string;
-    /** What the work actually involved. Three to six lines. */
-    bullets: string[];
+    /** Projects with points get a section of their own on the first page. */
+    points: Point[];
     stack: string[];
     links: LinkItem[];
-    /** Absent for work with no shareable capture yet; the index handles it. */
-    images?: ProjectImage[];
-    category: ProjectCategory;
-    /** Small mono note in the index — status, or a missing link. */
+    /** 1600 by 1000 pictures in public/work. */
+    images: ProjectImage[];
+    /** Said next to the links, when there is something to say. */
     note?: string;
 };
 
 export type SkillGroup = {
     key: string;
     label: string;
-    /** What the group means in practice — not a list of adjectives. */
-    blurb: string;
     items: string[];
 };
 
 export const resume = {
     person: {
         name: "Jubayer Ahmed",
-        firstName: "Jubayer",
         role: "Software Engineer",
         company: "GeekSSort",
         location: "Dhaka, Bangladesh",
-        locationShort: "Dhaka, BD",
         email: "ahmedjubayer52@gmail.com",
         phone: "+8801785-720927",
         phoneHref: "tel:+8801785720927",
         whatsapp: "https://wa.me/8801785720927",
         resumeUrl: "/assets/Resume_of_Jubayer_Ahmed.pdf",
-        /** Professional start — Vivasoft trainee programme, Apr 2025. */
-        since: "Apr 2025",
-        available: true,
         links: [
             { label: "GitHub", href: "https://github.com/jubayer17" },
             { label: "LinkedIn", href: "https://www.linkedin.com/in/jubayer26" },
             { label: "Codeforces", href: "https://codeforces.com/profile/_ultron" },
             { label: "LeetCode", href: "https://leetcode.com/u/Jubayer17" },
-            { label: "CSES", href: "https://cses.fi/user/GalvaaaTroN" },
         ] satisfies LinkItem[],
     },
 
-    /**
-     * Hero copy. Broken into lines on purpose — the display type is set
-     * line by line, so the break points are content, not styling.
-     */
     hero: {
-        statement: ["I build the backend systems", "products actually run on."],
+        statement:
+            "I build whole software products, and shops in Bangladesh and Papua New Guinea run on them.",
         support:
-            "Software engineer at GeekSSort, working across NestJS and Django REST — 325+ production APIs, a multi-tenant ERP, a retail POS platform, and the data models underneath them. Five years of competitive programming decides how I approach the hard parts.",
-        spec: [
-            { label: "Based", value: "Dhaka, Bangladesh" },
-            { label: "Focus", value: "Backend architecture, AI integration" },
-            { label: "Since", value: "Apr 2025" },
-        ],
+            "I am a software engineer at GeekSSort in Dhaka. I make the interface, the server and the data model behind it, and I take the product through release.",
+        openTo: "I am open to Forward Deployed, AI and Product Engineer roles, in Dhaka or remote.",
     },
 
-    /** Narrative voice — first person, no filler, every line CV-backed. */
-    about: {
-        portrait: { src: "/assets/me.jpg", alt: "Jubayer Ahmed" },
-        heading: "Backend depth, front-end craft",
-        lead:
-            "I work on the parts of a product most people never see — the APIs, the data models, and the caching layers that decide whether an app feels instant or sluggish.",
-        paragraphs: [
-            "Most of my work lives in Django, NestJS, and PostgreSQL. At GeekSSort that has meant a multi-tenant ERP with subdomain tenancy and RBAC, a multi-branch retail POS, a production e-learning platform, and a barbershop system with biometric attendance. Redis and Celery sit under most of it.",
-            "I care about clean architecture because it is what lets a codebase survive its second year. Five years of competitive programming shaped the rest — decompose the problem, find the real constraint, optimise what actually matters.",
-            "Lately I have been extending that into LLM work: retrieval pipelines, embeddings, and semantic search built with LangChain and LangGraph.",
-        ],
+    /** What I am looking for, not titles I have held. Each one names the work that speaks for it. */
+    openTo: [
+        {
+            title: "Forward Deployed Engineer",
+            text: "I build for one business until the software works in its conditions. For Bhuiya that meant weighing scales, receipt printers, cashiers who share a counter, and an internet line that drops in the middle of a sale.",
+            slug: "bhuiya",
+        },
+        {
+            title: "AI Engineer",
+            text: "I built Nova, an assistant on a local language model inside a retail system. It looks things up with the permissions of the person asking, and it drops any number that its tools did not return.",
+            slug: "bhuiya",
+        },
+        {
+            title: "Product Engineer",
+            text: "GeekRemote went from an empty folder to a live product on Windows, Mac and Linux. I made the program, the server, the website and the accounts and payments around them.",
+            slug: "geekremote",
+        },
+    ] satisfies (Point & { slug: string })[],
+
+    portrait: {
+        src: "/work/jubayer.webp",
+        width: 890,
+        height: 1480,
+        alt: "Jubayer Ahmed in a blazer and glasses, hands in his pockets, looking to the side",
     },
 
-    summary: [
-        "Software Engineer specializing in full-stack systems with React, Next.js, Node.js, NestJS, Django, and PostgreSQL.",
-        "Proven experience building scalable, high-performance REST APIs, microservices, and cloud-native architectures with CI/CD.",
-        "Strong in AI/ML integration — LLM workflows, RAG pipelines, semantic search, vector databases, LangChain, and LangGraph-based systems.",
-        "Skilled in system design, distributed systems, DevOps (Docker, AWS), and performance optimization, with a competitive programming foundation.",
+    about: [
+        "I came to software through competitive programming. Five years of contests taught me to take a problem apart until the hard part is in plain view, and to test an answer before I trust it.",
+        "At work I care about the same two things. I want code that is still easy to change in its second year, and I want to know that it holds up in the place it was made for: at a counter with a queue, in a kitchen at dinner time, in a shop whose internet has just gone.",
     ],
 
     education: {
@@ -139,28 +131,59 @@ export const resume = {
 
     skills: [
         {
-            key: "backend",
-            label: "Backend",
-            blurb:
-                "Where most of the work happens — API design, service boundaries, and the contracts between them.",
+            key: "languages",
+            label: "Languages",
+            items: ["TypeScript", "JavaScript", "Python", "C#", "Rust", "C++", "C"],
+        },
+        {
+            key: "interfaces",
+            label: "Web, desktop and phone",
             items: [
+                "React",
+                "Next.js",
+                "Astro",
+                "Tailwind CSS",
+                "Redux Toolkit",
+                "Electron",
+                "Tauri",
+                "React Native",
+                "Expo",
+            ],
+        },
+        {
+            key: "services",
+            label: "Services and APIs",
+            items: [
+                "ASP.NET Core",
                 "Django",
                 "Django REST Framework",
                 "NestJS",
                 "Node.js",
-                "REST APIs",
                 "GraphQL",
                 "WebSockets",
                 "Celery",
             ],
         },
         {
+            key: "ai",
+            label: "AI",
+            items: [
+                "Local models with llama.cpp",
+                "Tool calling",
+                "RAG",
+                "Embeddings",
+                "Semantic search",
+                "Context engineering",
+                "LangChain",
+                "LangGraph",
+            ],
+        },
+        {
             key: "data",
             label: "Data",
-            blurb:
-                "Schemas that hold up under growth, indexed queries, and a caching layer that does real work.",
             items: [
                 "PostgreSQL",
+                "SQLite",
                 "Redis",
                 "MongoDB",
                 "MySQL",
@@ -170,114 +193,72 @@ export const resume = {
             ],
         },
         {
-            key: "frontend",
-            label: "Frontend",
-            blurb:
-                "Interfaces built for the render path first — server rendering, measured bundles, accessible markup.",
-            items: [
-                "React.js",
-                "Next.js",
-                "Astro",
-                "TypeScript",
-                "Redux Toolkit",
-                "Tailwind CSS",
-            ],
-        },
-        {
-            key: "ai",
-            label: "AI & ML",
-            blurb:
-                "Retrieval and LLM pipelines treated as systems — grounded, evaluated, and cheap to run.",
-            items: [
-                "LLMs",
-                "RAG",
-                "Context Engineering",
-                "Embeddings",
-                "Semantic Search",
-                "LangChain",
-                "LangGraph",
-            ],
-        },
-        {
-            key: "infrastructure",
-            label: "Infrastructure",
-            blurb:
-                "Containerised services, reproducible builds, and pipelines that ship without ceremony.",
-            items: [
-                "Docker",
-                "Kubernetes",
-                "AWS (EC2, S3)",
-                "CI/CD (GitHub Actions)",
-                "Vercel",
-            ],
-        },
-        {
-            key: "languages",
-            label: "Languages & Tooling",
-            blurb:
-                "The daily set, including the two languages the contest years were written in.",
-            items: [
-                "TypeScript",
-                "JavaScript (ES6+)",
-                "Python",
-                "C++",
-                "C",
-                "Git",
-                "Postman",
-                "ESLint",
-                "Prettier",
-                "Inngest",
-            ],
+            key: "delivery",
+            label: "Release and operation",
+            items: ["Docker", "GitHub Actions", "AWS EC2 and S3", "Kubernetes", "Vercel", "Git"],
         },
     ] satisfies SkillGroup[],
 
     experience: [
         {
             company: "GeekSSort",
-            companyUrl: "https://www.linkedin.com/company/geekssort/posts/?feedView=all",
-            logo: "/assets/GS.png",
+            companyUrl: "https://geekssort.com",
             role: "Software Engineer",
             location: "Mirpur, Dhaka",
             mode: "Full-time",
             range: { start: "Mar 2026", end: "Present" },
             summary:
-                "Backend architecture and delivery across ERP, retail, and e-learning products.",
+                "I build complete products for shops, supermarkets, restaurants, salons and a language institute: the screens, the services behind them, and the desktop and phone apps.",
             highlights: [
-                "Developed and maintained 325+ production APIs across NestJS and Django/DRF using PostgreSQL, Redis, Prisma, TypeORM, Celery, and Docker, following scalable backend architecture and clean coding practices.",
-                "Delivered a multi-tenant ERP platform with subdomain-based tenancy, RBAC, multi-branch operations, HRM, Inventory, POS, and Finance using Django, DRF, PostgreSQL, Redis, Celery, Docker, and Next.js.",
-                "Developed SortPi, a multi-branch retail POS and store operations platform using Next.js, TypeScript, Django REST Framework, PostgreSQL, Redis, and Celery.",
-                "Built Compass German, a production e-learning platform using Astro, Next.js, Django DRF, PostgreSQL, Redis, Docker, and CI/CD, supporting course management, enrollment, assessments, and content administration.",
-                "Built an enterprise barbershop management system with appointments, billing, inventory, attendance, and ZKTeco biometric integration using NestJS, PostgreSQL, Prisma, and Redis.",
-                "Developed and restructured the GeekSSort company website using Astro, Sanity CMS, TypeScript, GSAP, Zustand, Zod, shadcn/ui, and Tailwind CSS, focusing on performance and modern UI/UX.",
-            ],
-            stack: [
-                "Django",
-                "DRF",
-                "NestJS",
-                "PostgreSQL",
-                "Redis",
-                "Celery",
-                "Docker",
-                "Next.js",
+                {
+                    title: "Bhuiya",
+                    text: "Nearly all of a retail system for a supermarket group in Papua New Guinea: back office, server, offline till and the owner's phone app.",
+                },
+                {
+                    title: "SortPi",
+                    text: "Most of the web app, the API and the desktop till. I also moved the API from Django to ASP.NET Core on .NET 10, all 419 routes, and tested it against the original.",
+                },
+                {
+                    title: "GeekRemote",
+                    text: "A remote desktop product in Rust for Windows, Mac and Linux, with its server, website and payments.",
+                },
+                {
+                    title: "SortPi Restro",
+                    text: "A restaurant system with a till, kitchen screen, table service and delivery, on a Rust server.",
+                },
+                {
+                    title: "Glaamora and Compass German",
+                    text: "Most of a salon platform, and most of the website and learning platform of a German language institute.",
+                },
+                {
+                    title: "PulseHR",
+                    text: "Leave, payroll, recruitment and task modules across the API and the web app, and the phone app for employees.",
+                },
             ],
         },
         {
             company: "GeekSSort",
-            companyUrl: "https://www.linkedin.com/company/geekssort/posts/?feedView=all",
-            logo: "/assets/GS.png",
+            companyUrl: "https://geekssort.com",
             role: "Junior Software Engineer",
             location: "Mirpur, Dhaka",
             mode: "Full-time",
             range: { start: "Oct 2025", end: "Feb 2026" },
             summary:
-                "Backend services and modular API structures on client-facing production applications.",
+                "I delivered features for client products that were already in use, from NestJS services to Shopify and Framer storefronts.",
             highlights: [
-                "Developed backend services using NestJS, GraphQL, Prisma, and PostgreSQL, contributing to production applications with clean and maintainable code.",
-                "Designed and implemented modular API structures and backend workflows, improving maintainability and supporting scalable application development.",
-                "Implemented Redis caching and modular service patterns to improve backend performance and reduce repetitive database operations.",
-                "Contributed to Shopify, Headless Shopify, and Framer projects, delivering frontend and integration tasks in a client-facing development environment.",
+                {
+                    title: "Services",
+                    text: "NestJS and GraphQL services on Prisma and PostgreSQL, with Redis so that the same work is not done twice.",
+                },
+                {
+                    title: "Structure",
+                    text: "Larger APIs and workflows split into modules that are easier to maintain and extend.",
+                },
+                {
+                    title: "Storefronts",
+                    text: "Shopify, headless Shopify and Framer projects, handed over to the clients who run them.",
+                },
             ],
-            stack: ["NestJS", "GraphQL", "Prisma", "PostgreSQL", "Redis", "Shopify"],
         },
         {
             company: "Vivasoft Ltd.",
@@ -287,14 +268,21 @@ export const resume = {
             mode: "Remote",
             range: { start: "Apr 2025", end: "Sep 2025" },
             summary:
-                "Six-month trainee programme on a production-oriented e-learning platform.",
+                "I spent six months in a remote trainee programme, building an online learning platform with a team.",
             highlights: [
-                "Completed a 6-month remote trainee program, contributing to a production-oriented e-learning platform through backend and frontend development.",
-                "Developed and enhanced NestJS backend services and Next.js frontend features supporting course delivery, user access, and core learning workflows.",
-                "Integrated and maintained RESTful APIs, authentication flows, and client-server data communication using TypeScript, with a focus on reliable and maintainable implementations.",
-                "Worked with PostgreSQL, Prisma, Git, and Postman, participating in code reviews, debugging, API testing, and collaborative task-based development.",
+                {
+                    title: "Learning platform",
+                    text: "NestJS services and Next.js screens for course delivery, access and learning.",
+                },
+                {
+                    title: "Sign-in and shared types",
+                    text: "REST APIs, authentication, and typed data between the browser and the server.",
+                },
+                {
+                    title: "Working in a team",
+                    text: "Code reviews, debugging and API tests, with PostgreSQL, Prisma, Git and Postman.",
+                },
             ],
-            stack: ["NestJS", "Next.js", "TypeScript", "PostgreSQL", "Prisma", "Postman"],
         },
     ] satisfies ExperienceItem[],
 
@@ -302,241 +290,391 @@ export const resume = {
         {
             slug: "sortpi",
             title: "SortPi",
-            tagline: "Multi-branch retail POS & store operations",
-            category: "Platform",
-            note: "In production",
+            kind: "GeekSSort",
+            tagline: "The point of sale and back office that more than 60 shops in Bangladesh run on.",
             description:
-                "Point-of-sale and store operations platform for retailers running more than one branch, covering the counter, the stockroom, and the reporting that sits above both.",
-            bullets: [
-                "Built the platform around multi-branch operations, so stock, sales, and reporting stay scoped to a branch while rolling up across the business.",
-                "Implemented the API layer in Django REST Framework over PostgreSQL, with Redis caching the reads the POS screen hits on every transaction.",
-                "Moved the slow work — reporting, reconciliation, scheduled jobs — onto Celery so the counter never waits on it.",
-                "Delivered the operator interface in Next.js and TypeScript, built for the speed a POS screen is actually used at.",
+                "The shopkeeper makes the sale, and SortPi keeps the stock, the money customers owe and the books in step behind it. I have written most of the web app, most of the API and most of the desktop till, so I follow a feature from the button a cashier presses to the row it leaves in the database.",
+            points: [
+                {
+                    title: "From Django to .NET",
+                    text: "I moved the whole API to ASP.NET Core on .NET 10, 419 routes in all, and tested the new one against the original before it took over.",
+                },
+                {
+                    title: "A week without internet",
+                    text: "The desktop till keeps selling for up to seven days offline. Sales wait on the computer and go to the server when the connection returns.",
+                },
+                {
+                    title: "Many branches, one business",
+                    text: "Each branch keeps its own stock, sales and staff, and the owner sees all of them together.",
+                },
+            ],
+            stack: ["Next.js", "TypeScript", "ASP.NET Core", "C#", "PostgreSQL", "Redis", "Electron"],
+            links: [{ label: "sortpi.com", href: "https://sortpi.com/" }],
+            images: [
+                {
+                    src: "/work/sortpi-1.webp",
+                    caption: "The SortPi website",
+                    alt: "SortPi home page: an illustrated Dhaka street with a grocery, a pharmacy and a cloth shop",
+                },
+                {
+                    src: "/work/sortpi-2.webp",
+                    caption: "One receipt, four books updated",
+                    alt: "SortPi on a phone next to a printed receipt, showing sales, cash, profit and stock after one sale",
+                },
+            ],
+        },
+        {
+            slug: "bhuiya",
+            title: "Bhuiya",
+            kind: "Client",
+            tagline: "A complete retail system for a supermarket group in Papua New Guinea.",
+            description:
+                "Bhuiya runs supermarkets and wholesale in Port Moresby. I have written nearly all of the software behind their counters: the back office in the browser, the server, the till program for the cashiers, and a phone app that shows the owner sales, profit and stock. Purchasing, customer accounts, staff and bookkeeping live in the same system.",
+            points: [
+                {
+                    title: "A till for a real counter",
+                    text: "It reads barcodes and weighing scales, prints receipts, opens the cash drawer and splits payments. Its database is encrypted, and sales go on when the internet does not.",
+                },
+                {
+                    title: "An assistant that knows its limits",
+                    text: "Nova answers staff questions on a local language model. It looks things up with the permissions of the person asking and drops any number its tools did not return. It is built, and not yet switched on in the shops.",
+                },
+                {
+                    title: "The owner's figures, anywhere",
+                    text: "The phone app reads the same server as the tills, so the profit on the owner's screen is the profit in the books.",
+                },
             ],
             stack: [
                 "Next.js",
                 "TypeScript",
-                "Django REST Framework",
+                "Django",
                 "PostgreSQL",
-                "Redis",
-                "Celery",
+                "Electron",
+                "SQLite",
+                "React Native",
+                "llama.cpp",
             ],
-            links: [{ label: "Live", href: "https://sortpi.com/signup" }],
+            links: [],
+            images: [
+                {
+                    src: "/work/bhuiya-1.webp",
+                    caption: "The till, in the middle of a sale",
+                    alt: "The Bhuiya till in the middle of a sale: seven products, a total of 178.40 kina and the payment buttons",
+                },
+                {
+                    src: "/work/bhuiya-2.webp",
+                    caption: "The back office",
+                    alt: "The Bhuiya back office: net sales, gross profit, cash and stock value for one branch",
+                },
+            ],
+            note: "A private system, shown here with sample data.",
+        },
+        {
+            slug: "geekremote",
+            title: "GeekRemote",
+            kind: "GeekSSort",
+            tagline: "Remote help for any computer. Type its number, and you are there.",
+            description:
+                "GeekRemote lets you see and control another computer over the internet, on Windows, Mac and Linux. I built all of it: the desktop program in Rust, the server and relay that bring two computers together, the public website, and the accounts and payments around them. It is live, in English and Bangla.",
+            points: [
+                {
+                    title: "Easy for the person who needs help",
+                    text: "On Windows there is nothing to install. They open one file, read out a number, and nobody gets in until they press Let in.",
+                },
+                {
+                    title: "Made for thin connections",
+                    text: "When the line is weak, speech and clicks go ahead of the picture, so the session stays usable. I measured it over a real connection to America.",
+                },
+                {
+                    title: "Talking while you fix it",
+                    text: "Calls and chat run inside the session. The microphone opens only after somebody at that computer has allowed it.",
+                },
+            ],
+            stack: ["Rust", "Tauri", "React", "TypeScript", "PostgreSQL"],
+            links: [{ label: "remote.geekssort.com", href: "https://remote.geekssort.com/" }],
+            images: [
+                {
+                    src: "/work/geekremote-1.webp",
+                    caption: "The GeekRemote website",
+                    alt: "GeekRemote home page: Type the number. Be there. The number 482 193 550 stands in giant digits",
+                },
+                {
+                    src: "/work/geekremote-2.webp",
+                    caption: "A session on a shop's computer",
+                    alt: "A GeekRemote session on the computer of a shop, where a message says that the printer has stopped",
+                },
+                {
+                    src: "/work/geekremote-3.webp",
+                    caption: "The program, on the computer being helped",
+                    alt: "The GeekRemote window of the person being helped: who is connected, what they may do, and buttons to call, chat and end the session",
+                },
+            ],
+        },
+        {
+            slug: "sortpi-restro",
+            title: "SortPi Restro",
+            kind: "GeekSSort",
+            tagline: "The till, the kitchen and the tables of a restaurant in one system.",
+            description:
+                "The waiter takes the order at the table, the kitchen works from live tickets, drivers follow their own deliveries, and the owner reads the day while it happens. I wrote nearly all of the interface and of the Rust server, which also runs inside a desktop app, so a restaurant can work on its own Wi-Fi.",
+            points: [
+                {
+                    title: "Eight roles, one set of rules",
+                    text: "Owner, manager, cashier, waiter, chef, driver, accountant and guest each get their own screens. What a role may do is decided on the server, in one place.",
+                },
+                {
+                    title: "Guests order from the table",
+                    text: "A guest opens the menu on a phone, orders and follows the dish. The staff approve the order before the kitchen starts.",
+                },
+                {
+                    title: "Bills that cannot be tampered with",
+                    text: "The server works out every price, tax and total from the menu and ignores any amount that is sent to it.",
+                },
+            ],
+            stack: ["Rust", "SQLite", "React", "TypeScript", "Tailwind CSS", "Tauri"],
+            links: [],
+            images: [
+                {
+                    src: "/work/sortpi-restro-1.webp",
+                    caption: "The restaurant till",
+                    alt: "SortPi Restro point of sale: photographs of the dishes, and an order with ribeye, butter chicken and salad",
+                },
+                {
+                    src: "/work/sortpi-restro-2.webp",
+                    caption: "The kitchen screen",
+                    alt: "SortPi Restro kitchen screen: three tickets with their waiting times and the dishes still to cook",
+                },
+            ],
+            note: "Shown with its demo restaurant.",
+        },
+        {
+            slug: "glaamora",
+            title: "Glaamora",
+            kind: "GeekSSort",
+            tagline: "Booking, checkout, stock and payroll for salons.",
+            description:
+                "Glaamora carries a salon through its day, from the first appointment to the monthly pay, and every salon works in a space of its own. I have written most of the API and nearly all of the web app, and the link to the biometric terminals that record when the staff arrive.",
+            points: [
+                {
+                    title: "Bookings that fit",
+                    text: "Appointments are booked, moved and handed to a stylist against the chairs that are actually free.",
+                },
+                {
+                    title: "One checkout",
+                    text: "Services and products are paid for in a single transaction, and the stock changes with it, so the shelf and the books agree.",
+                },
+                {
+                    title: "Attendance at the door",
+                    text: "ZKTeco terminals send every arrival straight into the attendance and payroll reports.",
+                },
+            ],
+            stack: ["Next.js", "TypeScript", "NestJS", "TypeORM", "PostgreSQL", "Redis", "WebSockets"],
+            links: [{ label: "glaamora.com", href: "https://glaamora.com/" }],
+            images: [
+                {
+                    src: "/work/glaamora-1.webp",
+                    caption: "The Glaamora website",
+                    alt: "Glaamora home page with the salon dashboard: revenue, appointments, clients and stock alerts",
+                },
+                {
+                    src: "/work/glaamora-2.webp",
+                    caption: "Revenue, invoices and checkout",
+                    alt: "Glaamora modules: revenue trend, invoice details, income and expense, and checkout",
+                },
+            ],
         },
         {
             slug: "compass-german",
             title: "Compass German",
-            tagline: "German language e-learning platform",
-            category: "Education",
-            note: "In production",
+            kind: "GeekSSort",
+            tagline: "The website and learning platform of a German language institute.",
             description:
-                "Production e-learning platform for a German language institute — a public site for course discovery and enrolment, backed by an administration layer that runs courses, assessments, and content.",
-            bullets: [
-                "Built the platform across two surfaces: a public Astro site tuned for course discovery, and a Next.js administration layer for the people running the institute.",
-                "Implemented course management, enrolment, and assessment flows against a Django REST Framework API over PostgreSQL.",
-                "Used Redis to keep catalogue and schedule reads cheap, and Docker with CI/CD to make deployment routine rather than an event.",
-                "Modelled content administration so course material, batches, and results are edited by staff without a developer in the loop.",
-            ],
-            stack: [
-                "Astro",
-                "Next.js",
-                "Django",
-                "Django REST Framework",
-                "PostgreSQL",
-                "Redis",
-                "Docker",
-                "CI/CD",
-            ],
-            links: [{ label: "Live", href: "https://cgibdcu.com/" }],
-            images: [
+                "Students find their course, from A1 to B2, on a public site in Bangla and English. Behind it the institute runs its classes, tests and certificates in a dashboard of its own. I wrote most of the site, the dashboard and the API that both of them share.",
+            points: [
                 {
-                    src: "/assets/german-compass-web.png",
-                    alt: "Compass German public site — course levels and live batch tracker",
-                    width: 1920,
-                    height: 3413,
+                    title: "Two front ends, one API",
+                    text: "The public site is built with Astro so that it opens fast on a phone. The staff work in a Next.js dashboard on the same data.",
                 },
                 {
-                    src: "/assets/german-compass-lms.png",
-                    alt: "Compass German admin dashboard — learner stats, upcoming classes, and batch table",
-                    width: 1920,
-                    height: 1466,
+                    title: "No developer needed",
+                    text: "The staff edit courses, batches and results themselves, and the public site follows.",
+                },
+                {
+                    title: "Routine releases",
+                    text: "Docker and an automated pipeline make a new version an ordinary event.",
+                },
+            ],
+            stack: ["Astro", "Next.js", "Django", "PostgreSQL", "Redis", "Celery", "Docker"],
+            links: [{ label: "cgibdcu.com", href: "https://cgibdcu.com/" }],
+            images: [
+                {
+                    src: "/work/compass-german-1.webp",
+                    caption: "The institute's website",
+                    alt: "Compass German home page: Learn German, build career in Germany, with course cards",
+                },
+                {
+                    src: "/work/compass-german-2.webp",
+                    caption: "The staff dashboard",
+                    alt: "Compass German dashboard: learners, running batches, upcoming classes and approvals",
                 },
             ],
         },
         {
-            slug: "sortorium",
-            title: "Sortorium",
-            tagline: "Multi-tenant ERP — HR, inventory & operations",
-            category: "Enterprise",
-            note: "In production",
+            slug: "pulsehr",
+            title: "PulseHR",
+            kind: "GeekSSort",
+            tagline: "Attendance, leave and pay, read straight from the fingerprint machine.",
             description:
-                "Multi-tenant ERP platform covering HR, inventory, point of sale, and finance, built on subdomain tenancy with role-based access across multiple branches.",
-            bullets: [
-                "Architected subdomain-based tenancy so each organisation gets an isolated workspace out of a single deployment.",
-                "Implemented RBAC and multi-branch support, so permissions and data scope both follow the user’s role and location.",
-                "Built the HRM, Inventory, POS, and Finance modules on Django and DRF over PostgreSQL, with Celery for background work and Redis for caching.",
-                "Delivered the operator frontend in Next.js with Redux Toolkit, shipped through Docker and CI/CD.",
-            ],
-            stack: [
-                "Next.js",
-                "Redux Toolkit",
-                "Django",
-                "Django REST Framework",
-                "PostgreSQL",
-                "Redis",
-                "Celery",
-                "Docker",
-                "CI/CD",
-            ],
-            links: [{ label: "Live", href: "https://sortorium.com/" }],
+                "I added leave, payroll, onboarding, recruitment, performance and tasks to the API and the web app, and built the phone app for employees.",
+            points: [],
+            stack: ["Next.js", "Django", "PostgreSQL", "Celery", "React Native", "Expo"],
+            links: [{ label: "pulsehr.geekssort.com", href: "https://pulsehr.geekssort.com/" }],
             images: [
                 {
-                    src: "/assets/sortorium.png",
-                    alt: "Sortorium ERP platform dashboard",
-                    width: 1920,
-                    height: 2910,
+                    src: "/work/pulsehr.webp",
+                    alt: "PulseHR dashboard: who is present, absent or late today, and the attendance of the last 30 days",
                 },
             ],
         },
         {
-            slug: "geekssort",
-            title: "GeekSSort",
-            tagline: "Company website — restructure",
-            category: "Marketing",
-            note: "In production",
+            slug: "madrasah-manager",
+            title: "Madrasah Manager",
+            kind: "GeekSSort",
+            tagline: "School management for madrasahs that works without internet.",
             description:
-                "Full restructure of the GeekSSort company website, rebuilt for performance and editable by the team without a deploy.",
-            bullets: [
-                "Rebuilt the site on Astro so the marketing pages ship as static HTML with the minimum of client-side JavaScript.",
-                "Moved content into Sanity CMS, so copy, case studies, and services are edited by the team rather than committed.",
-                "Built the motion layer with GSAP, tied to section structure instead of applied as decoration.",
-                "Typed the data layer end to end with TypeScript and Zod, with Zustand handling the small amount of client state the site needs.",
-            ],
-            stack: [
-                "Astro",
-                "Sanity CMS",
-                "TypeScript",
-                "GSAP",
-                "Zustand",
-                "Zod",
-                "shadcn/ui",
-                "Tailwind CSS",
-            ],
-            links: [{ label: "Live", href: "https://geekssort.com/" }],
-        },
-        {
-            slug: "hirebd",
-            title: "HireBD",
-            tagline: "Job marketplace — candidates & employers",
-            category: "Platform",
-            description:
-                "Job marketplace serving two audiences from one codebase: candidates browsing and applying, employers posting listings and tracking applicants.",
-            bullets: [
-                "Built candidate discovery and employer applicant management as two role-scoped surfaces over a shared data model.",
-                "Implemented a GraphQL API with NestJS and Prisma for type-safe querying across listings and applications.",
-                "Handled authentication with JWT sessions and role-based routing, keeping the two surfaces separate by permission rather than by URL.",
-                "Wired the Next.js frontend to the API through Apollo Client for cache-aware fetching and optimistic application flows.",
-            ],
-            stack: [
-                "Next.js",
-                "NestJS",
-                "TypeScript",
-                "GraphQL",
-                "PostgreSQL",
-                "Prisma ORM",
-                "Apollo Client",
-                "JWT",
-            ],
-            links: [{ label: "Live", href: "http://13.140.141.131:3030/" }],
+                "I wrote the .NET API and the first version of the desktop app, which runs the whole school from one computer and syncs with the live server in the background.",
+            points: [],
+            stack: ["ASP.NET Core", "C#", "SQLite", "Electron", "Next.js"],
+            links: [],
             images: [
                 {
-                    src: "/assets/hirebd-SS.png",
-                    alt: "HireBD job marketplace — search, live job ticker, and listings",
-                    width: 1920,
-                    height: 3413,
+                    src: "/work/madrasah.webp",
+                    alt: "Madrasah Manager dashboard: students, teachers, attendance, fees and the notice board",
+                },
+            ],
+            note: "Shown with sample data.",
+        },
+        {
+            slug: "fitssort",
+            title: "FitSSort",
+            kind: "GeekSSort",
+            tagline: "Software for gyms: members, payments, packages and classes.",
+            description:
+                "I added the finance and point of sale pages, set up automatic releases, and cut the server's test run from about 33 minutes to a minute and a half.",
+            points: [],
+            stack: ["React", "TypeScript", "Django", "PostgreSQL", "GitHub Actions"],
+            links: [{ label: "fitssort.com", href: "https://fitssort.com/" }],
+            images: [
+                {
+                    src: "/work/fitssort.webp",
+                    alt: "FitSSort dashboard: monthly revenue, active members, payments and packages",
+                },
+            ],
+        },
+        {
+            slug: "geek-estates",
+            title: "Geek Estates",
+            kind: "GeekSSort",
+            tagline: "A real estate site with listings, search and project pages.",
+            description:
+                "Buyers and investors browse listings that are rendered on the server, with a GraphQL API behind the search.",
+            points: [],
+            stack: ["Next.js", "NestJS", "GraphQL", "PostgreSQL", "Prisma", "TypeScript"],
+            links: [{ label: "Open the site", href: "https://geek-estates.vercel.app/" }],
+            images: [
+                {
+                    src: "/work/geek-estates.webp",
+                    alt: "Geek Estates home page: Elevate Your Lifestyle, over a brick apartment building at dusk",
                 },
             ],
         },
         {
             slug: "tapered",
             title: "Tapered",
-            tagline: "Clothing e-commerce storefront",
-            category: "Product",
+            kind: "Client",
+            tagline: "A Shopify store for a clothing brand.",
             description:
-                "Shopify storefront for a clothing brand, customised in Liquid from collection browsing through to checkout.",
-            bullets: [
-                "Customised the theme in Liquid to carry the brand through product discovery, collection pages, and checkout.",
-                "Built responsive collection and product templates with image galleries and a streamlined cart-to-checkout path.",
-                "Configured the Shopify admin for inventory, orders, and customer analytics, handing over a storefront the owner runs themselves.",
-            ],
-            stack: ["Shopify", "Liquid", "JavaScript", "HTML", "CSS"],
-            links: [{ label: "Live", href: "https://taperedbd.com/" }],
+                "I built the theme in Liquid, from the collection pages to the checkout, and handed it over to an owner who runs it alone.",
+            points: [],
+            stack: ["Shopify", "Liquid", "JavaScript"],
+            links: [{ label: "taperedbd.com", href: "https://taperedbd.com/" }],
             images: [
                 {
-                    src: "/assets/tapered.png",
-                    alt: "Tapered clothing storefront",
-                    width: 1920,
-                    height: 5192,
+                    src: "/work/tapered.webp",
+                    alt: "Tapered home page: white fabric falling through the air in front of a red curtain",
                 },
             ],
         },
         {
-            slug: "edulecta",
-            title: "Edulecta",
-            tagline: "MERN e-learning — auth & progress tracking",
-            category: "Education",
+            slug: "hirebd",
+            title: "HireBD",
+            kind: "Personal",
+            tagline: "A job marketplace for candidates and employers.",
             description:
-                "E-learning platform on the MERN stack with authentication, role-separated dashboards, and per-lesson progress tracking.",
-            bullets: [
-                "Built learner and instructor dashboards over one API, separated by role-based access control.",
-                "Implemented JWT authentication and persisted per-lesson progress against each enrolment.",
-                "Managed client state with Redux and server communication over a REST API with Axios.",
-            ],
-            stack: [
-                "React",
-                "Node.js",
-                "Express.js",
-                "MongoDB",
-                "JWT",
-                "REST APIs",
-                "RBAC",
-                "Redux",
-                "Axios",
-            ],
-            links: [{ label: "Live", href: "https://client-sigma-rust.vercel.app" }],
+                "Candidates browse and apply, and employers post jobs and follow their applicants. Each side has its own screens over one GraphQL API.",
+            points: [],
+            stack: ["Next.js", "NestJS", "GraphQL", "PostgreSQL", "Prisma", "TypeScript"],
+            links: [{ label: "Read the code", href: "https://github.com/jubayer17/Job-Board" }],
             images: [
                 {
-                    src: "/assets/edulectaSS.png",
-                    alt: "Edulecta e-learning platform",
-                    width: 1347,
-                    height: 597,
+                    src: "/work/hirebd.webp",
+                    alt: "HireBD: the latest job listings with salary, place and skills",
                 },
             ],
         },
-    ] satisfies ProjectItem[],
+        {
+            slug: "cf-ladder",
+            title: "CF Ladder",
+            kind: "Personal",
+            tagline: "A practice desk for Codeforces.",
+            description:
+                "It sorts problems into ladders by rating, keeps contest and topic archives, and remembers what you have solved.",
+            points: [],
+            stack: ["Next.js", "TypeScript", "Express.js", "MongoDB"],
+            links: [
+                { label: "Open the site", href: "https://cf-ladder-pro.vercel.app/" },
+                { label: "Read the code", href: "https://github.com/jubayer17/cf-ladder" },
+            ],
+            images: [
+                {
+                    src: "/work/cf-ladder.webp",
+                    alt: "CF Ladder: Pick a rating, get to work, above rating steps from 800 to 3500",
+                },
+            ],
+        },
+        {
+            slug: "geekssort-v3",
+            title: "GeekSSort v3",
+            kind: "GeekSSort",
+            tagline: "The next version of the company website.",
+            description:
+                "The team edits the content itself in Sanity, and I built the motion section by section with GSAP.",
+            points: [],
+            stack: ["Next.js", "TypeScript", "Sanity CMS", "GSAP", "Tailwind CSS"],
+            links: [],
+            images: [],
+            note: "Not launched yet.",
+        },
+    ] satisfies Project[],
 
     problemSolving: [
         {
             platform: "Codeforces",
             handle: "_ultron",
             href: "https://codeforces.com/profile/_ultron",
-            count: "600+",
-            detail:
-                "Problems solved across difficulty levels — algorithms, data structures, and optimisation.",
+            count: "500+",
         },
         {
             platform: "LeetCode",
             handle: "Jubayer17",
             href: "https://leetcode.com/u/Jubayer17",
             count: "200+",
-            detail: "Problems focused on data structures and recurring patterns.",
         },
         {
             platform: "CSES",
             handle: "GalvaaaTroN",
-            href: "https://cses.fi/user/GalvaaaTroN",
-            count: "40+",
-            detail: "Problem set work on algorithmic thinking.",
+            href: "https://cses.fi/user/311860",
+            count: "more",
         },
     ],
 
@@ -544,22 +682,22 @@ export const resume = {
         {
             title: "ICPC Dhaka Regional",
             year: "2025",
-            detail: "Represented the team at the Dhaka Regional and solved 3 problems.",
+            detail: "3 problems solved with the university team",
         },
         {
             title: "DUET IUPC",
             year: "2025",
-            detail: "Honourable position, solving 4 problems.",
+            detail: "4 problems solved",
         },
         {
             title: "Meta Hacker Cup",
             year: "2025",
-            detail: "Solved 2 problems in Meta’s global coding competition.",
+            detail: "2 problems solved",
         },
         {
             title: "PSTU IT Carnival",
             year: "2025",
-            detail: "3rd position, solving 4 problems.",
+            detail: "3rd place, 4 problems solved",
         },
     ],
 
@@ -572,23 +710,20 @@ export const resume = {
     ],
 } as const;
 
-/** Home shows a subset; /projects shows everything. */
-export const FEATURED_PROJECT_SLUGS = [
-    "sortpi",
-    "compass-german",
-    "sortorium",
-    "geekssort",
-    "hirebd",
-] as const;
+export const projects: readonly Project[] = resume.projects;
 
-export const visibleProjects = resume.projects;
+/** The products that get a section of their own. */
+export const products = projects.filter((p) => p.points.length > 0);
 
-export const featuredProjects = FEATURED_PROJECT_SLUGS.map(
-    (slug) => resume.projects.find((p) => p.slug === slug)!
-);
+/** Everything else, listed under "More work". */
+export const otherWork = projects.filter((p) => p.points.length === 0);
 
-export const projectBySlug = (slug: string) =>
-    visibleProjects.find((p) => p.slug === slug);
+/** The name of a project, from its slug. */
+export const titleOf = (slug: string) => projects.find((p) => p.slug === slug)?.title ?? slug;
 
-export const skillGroup = (key: string) =>
-    resume.skills.find((g) => g.key === key)?.items ?? [];
+/** "Apr to Sep 2025", "Oct 2025 to Feb 2026", "Mar 2026 to now". */
+export function years({ start, end }: DateRange) {
+    if (end === "Present") return `${start} to now`;
+    const [month, year] = start.split(" ");
+    return end.endsWith(year) ? `${month} to ${end}` : `${start} to ${end}`;
+}

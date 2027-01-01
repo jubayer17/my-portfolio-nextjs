@@ -1,15 +1,13 @@
 import type { MetadataRoute } from "next";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-    const baseUrl = "https://jubayer-ahmed.vercel.app";
-    const now = new Date();
+import { SITE_URL } from "@/data/site";
 
-    // Projects live as anchored entries on /projects rather than as their own
-    // routes, so there is nothing per-project to list here.
+export default function sitemap(): MetadataRoute.Sitemap {
+    const lastModified = new Date();
     return [
-        { url: `${baseUrl}/`, lastModified: now, priority: 1 },
-        { url: `${baseUrl}/work`, lastModified: now, priority: 0.8 },
-        { url: `${baseUrl}/projects`, lastModified: now, priority: 0.8 },
-        { url: `${baseUrl}/contact`, lastModified: now, priority: 0.6 },
+        { url: SITE_URL, lastModified, priority: 1 },
+        { url: `${SITE_URL}/projects`, lastModified, priority: 0.8 },
+        { url: `${SITE_URL}/work`, lastModified, priority: 0.8 },
+        { url: `${SITE_URL}/contact`, lastModified, priority: 0.6 },
     ];
 }

@@ -19,13 +19,15 @@ const nextConfig: NextConfig = {
     removeConsole: process.env.NODE_ENV === "production",
   },
 
-  // No optimizePackageImports list: the icon and animation packages it used to
-  // cover are gone. The site's motion is CSS and its only glyphs are type, so
-  // the runtime dependencies are Next, React, and nodemailer for the form.
+  // Lets React animate the change from one page to the next.
+  experimental: {
+    viewTransition: true,
+  },
 
-  // Serve modern image formats; long-lived cache for static assets
+  // WebP only. AVIF saves a few kilobytes but takes one to two seconds to make
+  // the first time, and the first visitor of a picture has to wait for it.
   images: {
-    formats: ["image/avif", "image/webp"],
+    formats: ["image/webp"],
     deviceSizes: [640, 828, 1080, 1200, 1920],
     minimumCacheTTL: 60 * 60 * 24 * 365, // 1 year
   },
