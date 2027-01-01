@@ -14,7 +14,7 @@ npm test           # colours, pictures, links and the movement of the screens
 npm run lint
 ```
 
-The contact form sends mail through Gmail and needs `GMAIL_USER` and `GMAIL_APP_PASSWORD` in `.env.local`. Without them it tells the visitor to write directly. Set `NEXT_PUBLIC_SITE_URL` if the site moves to another address.
+The contact form sends mail through Gmail and needs `GMAIL_USER` and `GMAIL_APP_PASSWORD` in `.env.local`, or in the settings of the host, when the site is built. Without them the contact page leaves the form out. Set `NEXT_PUBLIC_SITE_URL` if the site moves to another address.
 
 ## How it works
 

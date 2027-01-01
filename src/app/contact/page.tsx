@@ -7,6 +7,9 @@ import { resume } from "@/data/resume";
 
 const { person, hero } = resume;
 
+/** Known when the site is built. A form that cannot send is worse than none. */
+const canSend = Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+
 export const metadata: Metadata = {
     title: "Contact",
     description: `Write to ${person.name}, software engineer in ${person.location}, about a role or a product.`,
@@ -39,7 +42,7 @@ export default function ContactPage() {
                             Resume (PDF)
                         </a>
                     </p>
-                    <ContactForm email={person.email} />
+                    {canSend && <ContactForm email={person.email} />}
                 </div>
             </section>
         </Page>
