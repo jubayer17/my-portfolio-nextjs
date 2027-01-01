@@ -61,10 +61,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     return (
         // The script below adds a class to this element before React arrives.
         <html lang="en" className={mona.variable} suppressHydrationWarning>
-            <head>
-                <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />
-            </head>
             <body>
+                {/* Not in the head: Netlify adds a comment there, and React then finds text where it
+                    expects this script, and draws the whole page again. */}
+                <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON) }}
